@@ -1,0 +1,128 @@
+#+TITLE: Emacs Email Configuration
+#+PROPERTY: header-args :tangle "~/.emacs.d/modules/my-email.el"
+
+* Email
+
+  This section manages multi-account email setup (Proton Mail & Unimib Gmail),
+  custom folder shortcuts, attachment viewing via system handlers, and dynamic
+  SMTP outbound mail routing.
+
+  #+begin_src emacs-lisp
+    ;; ====================| EMAIL |====================
+  #+end_src
+
+** Mu4e Client Configuration
+
+  #+begin_src emacs-lisp
+    ;; Register Fedora system load-path for mu4e
+    (add-to-list 'load-path "/usr/share/emacs/site-lisp/mu4e")
+    (add-to-list 'load-path "/usr/share/emacs/site-lisp/maildir-utils")
+
+    (use-package mu4e
+      :defer t
+      :bind (("C-c m" . mu4e))
+      :config
+      ;; Base Maildir root directory (lowercase ~/mail) and sync settings
+      (setq mu4e-maildir "~/mail"
+        mu4e-get-mail-command "mbsync -a"
+        mu4e-update-interval 300
+        mu4e-change-filenames-when-moving t
+        mu4e-completing-read-function 'completing-read)
+
+      ;; HTML Rendering & Image Display inside Email Body
+      (setq mu4e-render-html-has-images t
+        mu4e-view-show-images t
+        mu4e-view-image-max-width 800)
+
+      ;; Attachments Directory
+      (setq mu4e-attachment-dir "~/downloads")
+
+      ;; Open Attachments or Email in Browser/System App
+      (add-to-list 'mu4e-view-actions
+        '("View in browser" . mu4e-action-view-in-browser) t)
+
+    ;; Define Accounts / Contexts
+          (setq mu4e-contexts
+            (list
+              ;; Context 1: ProtonMail (Personal)
+              (make-mu4e-context
+                :name "ProtonMail"
+                :match-func (lambda (msg)
+                              (when msg
+                                (string-prefix-p "/proton"
+                                  (mu4e-message-field msg :maildir))))
+                :vars `((user-mail-address      . "mattia.opromolla@pm.me")
+                        (mu4e-compose-signature . (concat user-full-name "\n"))
+                        (mu4e-drafts-folder     . "/proton/Drafts")
+                        (mu4e-sent-folder       . "/proton/Sent")
+                        (mu4e-refile-folder     . "/proton/Archive")
+                        (mu4e-trash-folder      . "/proton/Trash")
+                        ;; Proton SMTP
+                        (smtpmail-smtp-server   . "127.0.0.1")
+                        (smtpmail-smtp-service  . 1025)
+                        (smtpmail-stream-type   . starttls)
+                        (smtpmail-smtp-user     . "mattia.opromolla@pm.me")))
+
+              ;; Context 2: Unimib (Academic)
+              (make-mu4e-context
+                :name "Unimib"
+                :match-func (lambda (msg)
+                              (when msg
+                                (string-prefix-p "/unimib"
+                                  (mu4e-message-field msg :maildir))))
+                :vars `((user-mail-address      . "m.opromolla@campus.unimib.it")
+                        (mu4e-compose-signature . (concat "Grazie per il suo tempo,\n"
+                                                           user-full-name ", CdL Informatica - T2.\n"))
+                        (mu4e-drafts-folder     . "/unimib/[Gmail]/Bozze")
+                        (mu4e-sent-folder       . "/unimib/[Gmail]/Posta inviata")
+                        (mu4e-refile-folder     . "/unimib/[Gmail]/Tutti i messaggi")
+                        (mu4e-trash-folder      . "/unimib/[Gmail]/Cestino")
+                        ;; Gmail SMTP
+                        (smtpmail-smtp-server   . "smtp.gmail.com")
+                        (smtpmail-smtp-service  . 587)
+                        (smtpmail-stream-type   . starttls)
+                        (smtpmail-smtp-user     . "m.opromolla@campus.unimib.it")))
+
+              ;; Context 3: Aruba PEC
+              (make-mu4e-context
+                :name "ArubaPEC"
+                :match-func (lambda (msg)
+                              (when msg
+                                (string-prefix-p "/pec"
+                                  (mu4e-message-field msg :maildir))))
+                :vars `((user-mail-address      . "mattia.opromolla@pec.it")
+                        (mu4e-compose-signature . (concat user-full-name "\n"))
+                        (mu4e-drafts-folder     . "/pec/Bozze")
+                        (mu4e-sent-folder       . "/pec/Inviata")
+                        (mu4e-refile-folder     . "/pec/Spam")
+                        (mu4e-trash-folder      . "/pec/Cestino")
+                        ;; ArubaPEC SMTP
+                        (smtpmail-smtp-server   . "smtps.pec.aruba.it")
+                        (smtpmail-smtp-service  . 465)
+                        (smtpmail-stream-type   . ssl)
+                        (smtpmail-smtp-user     . "mattia.opromolla@pec.it")))))
+
+          (setq mu4e-context-policy 'pick-first
+                mu4e-compose-context-policy 'ask)
+
+      ;; Quick Folder Navigation Shortcuts (Matching exact Maildir paths on disk)
+      (setq mu4e-maildir-shortcuts
+        '((:maildir "/proton/inbox"                   :key ?p)
+           (:maildir "/unimib/inbox"                   :key ?u)
+           (:maildir "/pec/inbox"                   :key ?a))))
+  #+end_src
+
+** Outbound Mail Routing Setup
+
+  #+begin_src emacs-lisp
+    (use-package smtpmail
+      :after mu4e
+      :config
+      (setq message-send-mail-function 'smtpmail-send-it
+        auth-sources '(password-store)))
+  #+end_src
+
+  #+begin_src emacs-lisp
+    ;; ====================| END EMAIL |====================
+    (provide 'my-email)
+  #+end_src
