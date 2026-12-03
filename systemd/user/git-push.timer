@@ -1,9 +1,0 @@
-[Unit]
-Description=Daily trigger for Git Sync
-
-[Timer]
-OnCalendar=daily
-Persistent=true
-
-[Install]
-WantedBy=timers.target
