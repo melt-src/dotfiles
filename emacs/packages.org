@@ -35,7 +35,7 @@
 
   Development systems, compiler interfaces, and languages integrations.
 
-*** C-like Languages (C, C++)
+*** C-like Languages
 
   #+begin_src emacs-lisp
     ;; simple c mode replacement for cc-mode
@@ -47,7 +47,7 @@
                   ("C-c C-r" . recompile)))
   #+end_src
 
-*** Auto-completion (Company)
+*** Company
 
   #+begin_src emacs-lisp
     ;; in-buffer completion
@@ -74,7 +74,7 @@
               company-keywords-alist)))
   #+end_src
 
-*** Snippets (YASnippet)
+*** YASnippet
 
   #+begin_src emacs-lisp
     ;; snippet expansion engine
@@ -98,7 +98,8 @@
       :defer t
       :hook (prog-mode . editorconfig-mode))
   #+end_src
-*** Git
+
+*** Magit
 
   #+begin_src emacs-lisp
     ;; git interface
@@ -191,28 +192,29 @@
         (setq org-log-into-drawer t)
 
         (setq org-tag-alist
-              '((:startgroup)
-                ("task" . ?k) ("rem"  . ?r) ("bday" . ?b)
-                (:endgroup)))
+          '((:startgroup)
+             ("task" . ?k) ("rem"  . ?r) ("bday" . ?b)
+             (:endgroup)))
 
         (setq org-capture-templates
-              `(("k" "task" entry
-                 (file+headline ,agenda-path "Tasks & Appointments")
-                 ,(concat "* TODO %^{Description} :task:\nSCHEDULED: %^t\n"
-                          ":PROPERTIES:\n:CONTACT: %^{Who}\n"
-                          ":LOCATION: %^{Where}\n:CREATED: %U\n:END:")
-                 :empty-lines 1)
-                ("r" "reminder" entry
-                 (file+headline ,agenda-path "Tasks & Appointments")
-                 ,(concat "* %^{Description} :rem:\n%^t\n:PROPERTIES:\n"
-                          ":CONTACT: %^{Who}\n:LOCATION: %^{Where}\n"
-                          ":CREATED: %U\n:END:")
-                 :empty-lines 1)
-                ("b" "birthday" entry
-                 (file+headline ,agenda-path "Birthdays & Recurrences")
-                 ,(concat "* Compleanno %^{Who} :bday:\n"
-                          "%(concat \"<\" (org-read-date) \" +1y>\")")
-                 :empty-lines 1))))
+          `(("k" "task" entry
+              (file+headline ,agenda-path "Tasks & Appointments")
+              ,(concat "* TODO %^{Description} :task:\nSCHEDULED: %^t\n"
+                 ":PROPERTIES:\n"
+                 ":CREATED: %U\n"
+                 ":END:")
+              :empty-lines 1)
+             ("r" "reminder" entry
+               (file+headline ,agenda-path "Tasks & Appointments")
+               ,(concat "* %^{Description} :rem:\n%^t\n:PROPERTIES:\n"
+                  ":CREATED: %U\n"
+                  ":END:")
+               :empty-lines 1)
+             ("b" "birthday" entry
+               (file+headline ,agenda-path "Birthdays & Recurrences")
+               ,(concat "* %^{Who}'s birthday :bday:\n"
+                  "%(concat \"<\" (org-read-date) \" +1y>\")")
+               :empty-lines 1))))
 
       (setq org-blank-before-new-entry '((heading . t) (plain-list-item . nil)))
       (setq org-use-property-inheritance t)
@@ -222,25 +224,25 @@
 
       ;; latex math display options
       (setq org-format-latex-options
-            (plist-put org-format-latex-options :scale 1.8))
+        (plist-put org-format-latex-options :scale 1.8))
       (setq org-format-latex-options
-            (plist-put org-format-latex-options :justify 'center))
+        (plist-put org-format-latex-options :justify 'center))
       (setq org-preview-latex-default-process 'dvisvgm)
       (setq org-format-latex-options
-            (plist-put org-format-latex-options :foreground "Black"))
+        (plist-put org-format-latex-options :foreground "Black"))
       (setq org-format-latex-options
-            (plist-put org-format-latex-options :background "Transparent"))
+        (plist-put org-format-latex-options :background "Transparent"))
 
       (setq org-format-latex-header
-            (concat org-format-latex-header "\n\\usepackage{melt-setup}"))
+        (concat org-format-latex-header "\n\\usepackage{melt-setup}"))
 
       (setq org-latex-default-packages-alist
-            (assoc-delete-all "geometry" org-latex-default-packages-alist))
+        (assoc-delete-all "geometry" org-latex-default-packages-alist))
 
       (setq org-latex-packages-alist
-            '(("margin=1in" "geometry" t)
-              ("" "parskip" t)
-              ("" "melt-setup" t)))
+        '(("margin=1in" "geometry" t)
+           ("" "parskip" t)
+           ("" "melt-setup" t)))
 
       (setq org-latex-images-centered t))
   #+end_src
@@ -271,7 +273,6 @@
              (book-header (concat ":PROPERTIES:\n"
                                   ":ID: %(org-id-new)\n"
                                   ":CREATED: %U\n"
-                                  ":BOOK_TITLE: %^{Book Title}\n"
                                   ":END:\n"
                                   "#+title: ${title}\n"
                                   "#+author: " my/nickname "\n"
