@@ -1,27 +1,19 @@
-;;; init.el --- Melt's Emacs Initialization  -*- lexical-binding: t; -*-
+
+;; Raise the garbage collector threshold during startup, then restore a moderate value
+(setq gc-cons-threshold (* 100 1024 1024))
+(add-hook 'emacs-startup-hook
+          (lambda () (setq gc-cons-threshold (* 20 1024 1024))))
+
+;; Disable graphical interface components
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
 
 ;; Register the modules directory in the load path
 (add-to-list 'load-path (expand-file-name "modules" user-emacs-directory))
 
-;; Load each module in chronological order
-(require 'my-identity)
-(require 'my-startup)
+;; Load modules in dependency order
 (require 'my-general)
-(require 'my-functions)
+(require 'my-identity)
 (require 'my-packages)
-(require 'my-email)
-
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(package-selected-packages nil))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
-
-;;; init.el ends here
+(require 'my-functions)

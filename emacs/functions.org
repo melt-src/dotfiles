@@ -23,7 +23,7 @@
       "Compile the active Org module automatically on save."
       (when (and buffer-file-name
                  (string-match-p
-                  "dotfiles/emacs/[0-9]+-.*\\.org\\'"
+                  "dotfiles/emacs/.*\\.org\\'"
                   (buffer-file-name)))
         (org-babel-tangle)
         (message "Configuration module tangled successfully!")))

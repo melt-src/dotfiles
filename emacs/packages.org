@@ -165,72 +165,6 @@
       :mode ("\\.sql\\'" . sql-mode))
   #+end_src
 
-** PDF and Document Editing
-
-  PDF and LaTeX documents dedicated packages.
-
-*** LaTeX
-
-  Support suites facilitating document compilation and real-time equation
-  previews.
-
-  #+begin_src emacs-lisp
-    ;; latex inline previews
-    (use-package org-fragtog
-      :after org
-      :hook (org-mode . org-fragtog-mode)
-      :config
-      (setq org-preview-latex-image-directory
-            (concat "~/docs/" "ltximg/")))
-  #+end_src
-
-*** PDF Viewing
-
-  Navigating, reading, scaling, and processing PDF documents within Emacs.
-
-  #+begin_src emacs-lisp
-    ;; pdf viewing and annotations
-    (use-package pdf-tools
-      :defer t
-      :magic ("%PDF" . pdf-view-mode)
-      :config
-      (pdf-tools-install)
-
-      (setq pdf-view-use-scaling t)
-      (setq-default pdf-view-display-size 'fit-width)
-      (setq pdf-view-midnight-colors '("#ffffff" . "#121212"))
-
-      (add-hook 'pdf-view-mode-hook
-                (lambda ()
-                  (pdf-annot-minor-mode)
-                  (pdf-view-midnight-minor-mode)
-                  (pdf-links-minor-mode)
-                  (pdf-outline-minor-mode)))
-
-      (define-key pdf-view-mode-map (kbd "H")
-        'pdf-annot-add-highlight-markup-annotation)
-      (define-key pdf-view-mode-map (kbd "U")
-        'pdf-annot-add-underline-markup-annotation)
-      (define-key pdf-view-mode-map (kbd "D")
-        'pdf-annot-add-strikeout-markup-annotation)
-      (define-key pdf-view-mode-map (kbd "C-+")
-        'pdf-view-enlarge)
-      (define-key pdf-view-mode-map (kbd "C--")
-        'pdf-view-shrink)
-      (define-key pdf-view-mode-map (kbd "0")
-        'pdf-view-scale-reset)
-      (define-key pdf-view-mode-map (kbd "M")
-        'pdf-view-midnight-minor-mode))
-
-    (use-package pdf-view-restore
-      :after pdf-tools
-      :hook (pdf-view-mode . pdf-view-restore-mode)
-      :config
-      (add-hook 'pdf-view-mode-hook 'pdf-view-restore-mode)
-      (setq pdf-view-restore-filename
-            (expand-file-name ".pdf-view-restore" user-emacs-directory)))
-  #+end_src
-
 ** Org
 
   Packages focused on text editing, task management, knowledge graphs, and
@@ -373,10 +307,22 @@
       (org-roam-setup))
   #+end_src
 
-** System and Password Management
+*** Org FragTog
 
-  Bridges securing sensitive files, directory sync setups, and keychain requests.
+  Support suites facilitating document compilation and real-time equation
+  previews.
 
+  #+begin_src emacs-lisp
+    ;; latex inline previews
+    (use-package org-fragtog
+      :after org
+      :hook (org-mode . org-fragtog-mode)
+      :config
+      (setq org-preview-latex-image-directory
+            (concat "~/docs/" "ltximg/")))
+  #+end_src
+
+** Other
 *** Pass
 
   A GPG-oriented layout managing secure keys using git synchronization.
