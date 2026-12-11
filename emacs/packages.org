@@ -173,7 +173,7 @@
       :config
       (setq org-startup-with-inline-images t)
 
-      (add-to-list 'org-structure-template-alist '("L" . "latex"))
+      (add-to-list 'org-structure-template-alist '("m" . "mathblock"))
       (add-to-list 'org-src-lang-modes '("latex" . LaTeX))
 
       (let ((agenda-path "/home/melt/agenda/agenda.org"))

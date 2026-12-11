@@ -1,7 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{melt-setup}[2026/12/11 Melt Custom Math and TikZ Setup]
 
-% Load main packages
+% Load core packages
 \RequirePackage{clrscode3e}
 \RequirePackage{tikz}
 \RequirePackage{pgfplots}
@@ -9,7 +9,7 @@
 \RequirePackage{authblk}
 \RequirePackage{etoolbox}
 
-% Pull in handy TikZ modules
+% Load TikZ libraries
 \usetikzlibrary{
   positioning,
   calc,
@@ -20,27 +20,27 @@
   intersections
 }
 
-% Keep pgfplots up to date
+% Configure pgfplots libraries and compatibility
 \usepgfplotslibrary{fillbetween, statistics}
 \pgfplotsset{compat=newest}
 
-% Kill the ugly red boxes around links
-\usepackage{hyperref}
+% Load hyperref without visible link borders
+\RequirePackage{hyperref}
 \hypersetup{hidelinks}
 
-% Bump up math sizes so equations pop out a bit more
+% Adjust math font sizes relative to 10pt and 11pt base sizes
 \DeclareMathSizes{10}{11.5}{8}{6}
 \DeclareMathSizes{11}{12.5}{9}{7}
 
-% Load tcolorbox
+% Load tcolorbox with page-breaking support
 \RequirePackage{tcolorbox}
 \tcbuselibrary{breakable}
 
-% Shared box style
+% Define shared box style for math and pseudocode blocks
 \tcbset{
   meltbox/.style={
-    colback=gray!7,
-    colframe=gray!30,
+    colback=blue!4,
+    colframe=blue!25,
     boxrule=0.6pt,
     arc=2mm,
     left=8pt, right=8pt, top=6pt, bottom=6pt,
@@ -49,16 +49,24 @@
   }
 }
 
-% CLRS pseudocode: boxed, slightly larger font for readability
-\tcolorboxenvironment{codebox}{
-  meltbox,
-  before upper={\fontsize{10.5pt}{13pt}\selectfont}
-}
+% Detect export vs. preview mode:
+% ox-latex loads capt-of during export, whereas fragment previews do not;
+% \ifPreview handles preview.sty (AUCTeX / newer org-latex-preview).
+\newif\ifmelt@export
+\melt@exportfalse
+\@ifpackageloaded{capt-of}{\melt@exporttrue}{}
+\ifdefined\ifPreview
+  \ifPreview\melt@exportfalse\fi
+\fi
 
-% Math blocks (#+begin_mathblock ... #+end_mathblock in Org)
+% Wrap CLRS codebox environments only during full document export
+\ifmelt@export
+  \tcolorboxenvironment{codebox}{
+    meltbox,
+    before upper={\fontsize{10.95pt}{13.5pt}\selectfont}
+  }
+\fi
+
+% Define and style mathblock environments (#+begin_mathblock in Org)
 \newenvironment{mathblock}{}{}
-\tcolorboxenvironment{mathblock}{
-  meltbox,
-  colback=blue!4,
-  colframe=blue!25
-}
+\tcolorboxenvironment{mathblock}{meltbox}
