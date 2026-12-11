@@ -259,13 +259,9 @@
                              ":END:\n"))
              (base (concat drawer
                            "#+title: ${title}\n"
+                           "#+latex_header: \\exporttitle{}\n"
                            "#+author: " my/nickname "\n"))
-             (book-header (concat ":PROPERTIES:\n"
-                                  ":ID: %(org-id-new)\n"
-                                  ":CREATED: %U\n"
-                                  ":END:\n"
-                                  "#+title: ${title}\n"
-                                  "#+author: " my/nickname "\n"
+             (book-header (concat base
                                   "#+filetags: :uni:index:"))
              (person-template (concat drawer
                                       "#+title: ${title}\n"

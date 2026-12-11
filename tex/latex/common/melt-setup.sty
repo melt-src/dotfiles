@@ -36,7 +36,7 @@
 \RequirePackage{tcolorbox}
 \tcbuselibrary{breakable}
 
-% Define shared box style for math and pseudocode blocks
+% Define shared box style for exported Org blocks
 \tcbset{
   meltbox/.style={
     colback=blue!4,
@@ -49,24 +49,17 @@
   }
 }
 
-% Detect export vs. preview mode:
-% ox-latex loads capt-of during export, whereas fragment previews do not;
-% \ifPreview handles preview.sty (AUCTeX / newer org-latex-preview).
-\newif\ifmelt@export
-\melt@exportfalse
-\@ifpackageloaded{capt-of}{\melt@exporttrue}{}
-\ifdefined\ifPreview
-  \ifPreview\melt@exportfalse\fi
-\fi
-
-% Wrap CLRS codebox environments only during full document export
-\ifmelt@export
-  \tcolorboxenvironment{codebox}{
-    meltbox,
-    before upper={\fontsize{10.95pt}{13.5pt}\selectfont}
-  }
-\fi
+% Adjust font size and line spacing for CLRS pseudocode without boxing it directly
+\BeforeBeginEnvironment{codebox}{\begingroup\fontsize{10.95pt}{13.5pt}\selectfont}
+\AfterEndEnvironment{codebox}{\endgroup}
 
 % Define and style mathblock environments (#+begin_mathblock in Org)
 \newenvironment{mathblock}{}{}
 \tcolorboxenvironment{mathblock}{meltbox}
+
+% Override PDF title and metadata independently of Org #+title
+\newcommand{\exporttitle}[1]{%
+  \ifblank{#1}{}{%
+    \AddToHook{begindocument/before}{\title{#1}\hypersetup{pdftitle={#1}}}%
+  }%
+}
