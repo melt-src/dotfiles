@@ -89,16 +89,6 @@
       :after yasnippet)
   #+end_src
 
-*** EditorConfig
-
-  #+begin_src emacs-lisp
-    ;; project indent and whitespace rules
-    (use-package editorconfig
-      :ensure t
-      :defer t
-      :hook (prog-mode . editorconfig-mode))
-  #+end_src
-
 *** Magit
 
   #+begin_src emacs-lisp
@@ -186,7 +176,7 @@
       (add-to-list 'org-structure-template-alist '("L" . "latex"))
       (add-to-list 'org-src-lang-modes '("latex" . LaTeX))
 
-      (let ((agenda-path "/home/melt/zk/agenda/agenda.org"))
+      (let ((agenda-path "/home/melt/agenda/agenda.org"))
         (setq org-agenda-files (list agenda-path))
         (setq org-log-done 'time)
         (setq org-log-into-drawer t)

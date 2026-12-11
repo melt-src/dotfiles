@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{melt-setup}[2026/07/06 Melt Custom Math and TikZ Setup]
+\ProvidesPackage{melt-setup}[2026/12/11 Melt Custom Math and TikZ Setup]
 
 % Load main packages
 \RequirePackage{clrscode3e}
@@ -32,9 +32,33 @@
 \DeclareMathSizes{10}{11.5}{8}{6}
 \DeclareMathSizes{11}{12.5}{9}{7}
 
-% Make codebox fonts slightly larger for readability
-\BeforeBeginEnvironment{codebox}{\fontsize{10.5pt}{13pt}\selectfont}
-
 % Load tcolorbox
 \RequirePackage{tcolorbox}
 \tcbuselibrary{breakable}
+
+% Shared box style
+\tcbset{
+  meltbox/.style={
+    colback=gray!7,
+    colframe=gray!30,
+    boxrule=0.6pt,
+    arc=2mm,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    before skip=12pt, after skip=12pt,
+    breakable
+  }
+}
+
+% CLRS pseudocode: boxed, slightly larger font for readability
+\tcolorboxenvironment{codebox}{
+  meltbox,
+  before upper={\fontsize{10.5pt}{13pt}\selectfont}
+}
+
+% Math blocks (#+begin_mathblock ... #+end_mathblock in Org)
+\newenvironment{mathblock}{}{}
+\tcolorboxenvironment{mathblock}{
+  meltbox,
+  colback=blue!4,
+  colframe=blue!25
+}
